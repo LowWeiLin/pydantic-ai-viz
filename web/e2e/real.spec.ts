@@ -264,8 +264,8 @@ test.describe("real demo recordings", () => {
     const recording = load("capabilities");
     const agent = briefing(recording);
     const { count } = defaultsOf(agent);
-    // Two built-ins, the ten tools of Memory and Planning, and the load_capability the run called.
-    expect(count).toBe(13);
+    // Two built-ins, the twelve tools of Skills, Memory and Planning, and the load_capability the run called.
+    expect(count).toBe(15);
     await page.goto(src(recording, `#/agents/${agent.id}`));
     const toggle = page.getByRole("button", { name: `Pydantic AI defaults +${count}` });
     await expect(toggle).toHaveAttribute("aria-pressed", "false");

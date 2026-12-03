@@ -199,7 +199,7 @@ def _harness_needs(name: str, tmp_path: Path) -> dict[str, Any]:
         "SubAgents": {"agents": [harness.SubAgent(Agent(TestModel()), name="h", description="d")]},
         "AskUser": {"answerer": lambda question: "a"},  # pyright: ignore[reportUnknownLambdaType]
         "Advisor": {"model": "test"},
-        "Skills": {"directories": tmp_path, "read_files": True},
+        "Skills": {"directories": tmp_path},
     }
     return needs.get(name, {})
 
@@ -227,8 +227,10 @@ def test_static_analysis_knows_the_toolset_each_harness_capability_gives(name: s
 
 def test_some_harness_capabilities_give_a_toolset_only_when_given_what_it_holds(tmp_path: Path) -> None:
     harness = pytest.importorskip("pydantic_ai_harness")
-    for capability in [harness.SubAgents(), harness.Skills(tmp_path), harness.Skills(tmp_path, read_files=False)]:
-        assert _blueprint(Agent(TestModel(), capabilities=[capability])).toolsets == []
+    assert _blueprint(Agent(TestModel(), capabilities=[harness.SubAgents()])).toolsets == []
+    for given, expected in [({}, ["skills_lowered"]), ({"read_files": True}, ["skills_lowered", "skills"])]:
+        result = _blueprint(Agent(TestModel(), capabilities=[harness.Skills(tmp_path, **given)]))
+        assert [toolset.toolset_id for toolset in result.toolsets] == expected
 
 
 def test_positional_parameters_of_harness_capabilities_are_those_their_classes_name() -> None:

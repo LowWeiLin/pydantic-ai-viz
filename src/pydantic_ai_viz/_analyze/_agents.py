@@ -113,12 +113,12 @@ _HARNESS_TOOLSETS: dict[str, tuple[str, str | None, bool, tuple[str, ...]]] = {
     "SubAgents": ("SubAgentToolset", "sub_agents", True, ()),
     "AskUser": ("AskUserToolset", "ask_user", True, ()),
     "Advisor": ("FunctionToolset", "advisor", True, ("PreparedToolset",)),
-    "Skills": ("FunctionToolset", "skills", False, ()),
+    "Skills": ("UntrustedSkillsToolset", "skills_lowered", False, ()),
 }
 """Harness capabilities that give a toolset when they are made: its class, its id, whether ``id=`` renames it, and
 the wrappers inside the ``CapabilityOwnedToolset`` around it. Which tools it holds depends on what the capability is
-given, so they are not listed. ``SubAgents`` gives it only when it is given agents, ``Skills`` only with
-``read_files=True``, and ``Advisor`` not with ``local=False``."""
+given, so they are not listed. ``SubAgents`` gives it only when it is given agents, and ``Advisor`` not with
+``local=False``. ``Skills`` gives a second one, ``skills``, with ``read_files=True``."""
 _HARNESS_POSITIONAL: dict[str, tuple[str, ...]] = {
     "Skills": ("directories",),
     "SubAgents": ("agents", "models", "agent_folders"),
@@ -2504,8 +2504,7 @@ class _AgentBuilder:
                 item.wrappers = ["CapabilityOwnedToolset", *item.wrappers]
             return given
         if isinstance(callee, External) and callee.comes_from("pydantic_ai_harness", *_HARNESS_TOOLSETS):
-            given = self._harness_toolset(callee.last, target.node, target)
-            return [] if given is None else [given]
+            return self._harness_toolsets(callee.last, target.node, target)
         if not isinstance(callee, Definition) or not isinstance(callee.node, ast.ClassDef):
             return []
         method = self.resolver.method(callee, "get_toolset")
@@ -2620,19 +2619,17 @@ class _AgentBuilder:
         made = self.resolver.callee(method.body.returns[0], method.body, END_OF_MODULE)
         return self.extractor.installed_tool(made, where) if isinstance(made, External) else None
 
-    def _harness_toolset(self, last: str, call: ast.Call, context: Expression) -> _ToolsetEntry | None:
-        """The toolset a capability of the harness gives, by its class: what it holds is not read."""
+    def _harness_toolsets(self, last: str, call: ast.Call, context: Expression) -> list[_ToolsetEntry]:
+        """The toolsets a capability of the harness gives, by its class: what they hold is not read."""
         toolset_class, toolset_id, renamed, inner = _HARNESS_TOOLSETS[last]
         keywords = {keyword.arg: keyword.value for keyword in call.keywords if keyword.arg is not None}
         if last == "SubAgents":
             listed = [call.args[index] for index in (0, 2) if len(call.args) > index]
             listed.extend(keywords[key] for key in ("agents", "agent_folders") if key in keywords)
             if not any(self._given(node, context) for node in listed):
-                return None  # no agents to delegate to: no tool
-        if last == "Skills" and self._flag(keywords.get("read_files"), context) is not True:
-            return None
+                return []  # no agents to delegate to: no tool
         if last == "Advisor" and self._flag(keywords.get("local"), context) is False:
-            return None
+            return []
         given = keywords.get("id")
         if renamed and given is not None and not (isinstance(given, ast.Constant) and given.value is None):
             toolset_id = string(self.resolver, given, context.scope, context.line)
@@ -2642,14 +2639,20 @@ class _AgentBuilder:
             with contextlib.suppress(NotLiteral):  # computed: whether it filters is only known when the code runs
                 if literal(self.resolver, read_only, context.scope, context.line):
                     wrappers.append("FilteredToolset")  # what holds back the tools that write
-        return _ToolsetEntry(
-            kind="function",
-            label=toolset_class + (f" {toolset_id!r}" if toolset_id else ""),
-            opaque=True,
-            toolset_id=toolset_id,
-            wrappers=wrappers,
-            where=location(context.module, call),
-        )
+        given_toolsets = [(toolset_class, toolset_id)]
+        if last == "Skills" and self._flag(keywords.get("read_files"), context) is True:
+            given_toolsets.append(("FunctionToolset", "skills"))
+        return [
+            _ToolsetEntry(
+                kind="function",
+                label=name + (f" {id_!r}" if id_ else ""),
+                opaque=True,
+                toolset_id=id_,
+                wrappers=list(wrappers),
+                where=location(context.module, call),
+            )
+            for name, id_ in given_toolsets
+        ]
 
     def _as_assigned_to(self, entry: Expression) -> Expression:
         """What to show for a value computed at run time: for a name given it in one place, what it was given.
