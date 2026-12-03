@@ -305,6 +305,8 @@ User is ann.\
             },
         }
     )
+    # Newer releases add this to a run inside another; the lowest supported one does not.
+    spans["agent_run researcher"]["attributes"].pop("pydantic_ai.root_conversation_id", None)
     assert spans["agent_run researcher"] == snapshot(
         {
             "trace_id": "<id 1>",

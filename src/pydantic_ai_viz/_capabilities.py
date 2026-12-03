@@ -64,6 +64,7 @@ _GROUPS: dict[CapabilityCategory, tuple[str, ...]] = {
         "KeenableSearch",
         "BrowserUse",
         "PlaywrightBrowser",
+        "ComputerUse",
     ),
     "reasoning": ("Thinking", "Planning", "SubAgents", "DynamicWorkflow", "Advisor", "BackgroundTools", "Peers"),
     "context": (
@@ -71,6 +72,7 @@ _GROUPS: dict[CapabilityCategory, tuple[str, ...]] = {
         "Caching",
         "AnthropicCompaction",
         "OpenAICompaction",
+        "NativeCompaction",
         "CodeMode",
         "IPythonCodeMode",
         "ToolBridge",
@@ -79,6 +81,7 @@ _GROUPS: dict[CapabilityCategory, tuple[str, ...]] = {
         "TieredCompaction",
         "RelevanceCompaction",
         "FallbackCompaction",
+        "ResetCompaction",
         "ClearToolResults",
         "PruneToolResults",
         "ClampOversizedMessages",
@@ -99,6 +102,9 @@ _GROUPS: dict[CapabilityCategory, tuple[str, ...]] = {
         "PydanticAIDocs",
         "PyaiDocs",
         "CurrentTime",
+        "AnnounceCurrentTime",
+        "AnnounceWorkingDirectory",
+        "WorkLog",
         "ReportStaleFiles",
     ),
     "safety": (

@@ -45,7 +45,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # The capabilities demo uses harness capabilities; its Skills capability needs PyYAML, from the skills extra.
-demos = ["pydantic-ai-harness[skills]>=0.71"]
+demos = ["pydantic-ai-harness[skills]>=0.75"]
 
 [project.urls]
 Homepage = "https://github.com/LowWeiLin/pydantic-ai-viz"
@@ -69,7 +69,7 @@ dev = [
 # The harness capabilities the tests build live, with the extras Coder, Researcher and Skills need to construct.
 # Left out with --no-group harness, which the lowest and latest CI jobs do: harness pins one pydantic-ai-slim.
 harness = [
-    "pydantic-ai-harness[coder,skills]>=0.71",
+    "pydantic-ai-harness[coder,skills]>=0.75",
     "pydantic-ai-slim[duckduckgo,web-fetch]",
 ]
 docs = [
