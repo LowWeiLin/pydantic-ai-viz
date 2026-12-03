@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 The wire format has its own version number (`pviz`, currently `1`), recorded in the first line of every recording. A change to it is always called out here.
 
+## [Unreleased]
+
+### Added
+
+- `NativeCompaction`, `ResetCompaction`, `ComputerUse`, `AnnounceCurrentTime`, `AnnounceWorkingDirectory` and `WorkLog` are categorised.
+
+### Changed
+
+- The `demos` extra needs `pydantic-ai-harness` 0.75 or later.
+
+### Fixed
+
+- Static analysis gives `Skills` the `skills_lowered` toolset it has had since `pydantic-ai-harness` 0.75, with or without `read_files=True`.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added
