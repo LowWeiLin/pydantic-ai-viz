@@ -597,6 +597,16 @@ def test_resolution_is_bounded_however_the_names_are_tangled() -> None:
     assert target.name.count(".a") == 300
 
 
+def test_an_attribute_chain_longer_than_anyone_writes_is_unknown() -> None:
+    # Built by hand, since not every Python's parser takes one this long. Each name in it costs a module
+    # lookup as long as the chain so far, so following it takes quadratic time.
+    module = parse("import os")
+    chain: ast.expr = ast.Name(id="os", ctx=ast.Load(), lineno=1, col_offset=0)
+    for _ in range(2_000):
+        chain = ast.Attribute(value=chain, attr="a", ctx=ast.Load(), lineno=1, col_offset=0)
+    assert resolver_for(module).resolve(chain, module.scope, END_OF_MODULE) is None
+
+
 def test_chains_too_long_for_the_parser_skip_the_file() -> None:
     for source in ("import os\nx = os" + ".a" * 100_000 + "\n", "x = " + " + ".join(["'x'"] * 100_000) + "\n"):
         result = parse_module(source.encode("utf-8"), Path("long.py"), "long.py")
