@@ -19,6 +19,7 @@ The wire format has its own version number (`pviz`, currently `1`), recorded in 
 ### Fixed
 
 - Static analysis gives `Skills` the `skills_lowered` toolset it has had since `pydantic-ai-harness` 0.75, with or without `read_files=True`.
+- Static analysis no longer takes minutes on an attribute chain of many thousands of names, which Python 3.14 can parse. A chain of more than 1,000 is unknown.
 
 ## [0.2.0] - 2026-11-23
 

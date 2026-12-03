@@ -40,6 +40,9 @@ MAX_DEPTH = 12
 MAX_STEPS = 512
 """How many steps one resolution may take in all, nested ones included."""
 
+_MAX_CHAIN = 1_000
+"""How many names ``a.b.c`` may have. Each one is looked up as a module by its whole dotted name so far."""
+
 _MAX_LOOP_ITEMS = 64
 """How many items of a ``for`` loop over a written-out list are gone through one by one."""
 
@@ -607,6 +610,8 @@ class Resolver:
         while isinstance(base, ast.Attribute):
             names.append(base.attr)
             base = base.value
+        if len(names) > _MAX_CHAIN:
+            return None
         names.reverse()
 
         scope = current.scope
